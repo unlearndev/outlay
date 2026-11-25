@@ -13,4 +13,7 @@ enum TeamPermission: string
 
     case CreateInvitation = 'invitation:create';
     case CancelInvitation = 'invitation:cancel';
+
+    case ApproveExpenses = 'expense:approve';
+    case ExportExpenses = 'expense:export';
 }

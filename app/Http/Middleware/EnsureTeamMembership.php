@@ -28,6 +28,9 @@ class EnsureTeamMembership
             $user->switchTeam($team);
         }
 
+        // The team now lives on the user, so controllers don't receive the slug.
+        $request->route()?->forgetParameter('current_team');
+
         return $next($request);
     }
 
