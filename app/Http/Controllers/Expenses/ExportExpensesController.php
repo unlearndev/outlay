@@ -5,29 +5,31 @@ namespace App\Http\Controllers\Expenses;
 use App\Enums\ExpenseStatus;
 use App\Enums\TeamPermission;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Expenses\ExportExpensesRequest;
 use App\Models\Expense;
-use App\Tenancy\TenantQuery;
-use Illuminate\Http\Request;
+use App\Support\Money;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ExportExpensesController extends Controller
 {
     /**
-     * Download this month's approved expenses as a CSV, for the team's owner.
+     * Download approved expenses as a CSV, for the team's owner.
+     *
+     * Owners can pick the period and a category. With no period chosen,
+     * the export covers this month, as before.
      */
-    public function __invoke(Request $request, TenantQuery $tenant): StreamedResponse
+    public function __invoke(ExportExpensesRequest $request): StreamedResponse
     {
-        $team = $tenant->team();
+        $user = $this->user($request);
+        $team = $user->currentTeam;
 
-        abort_unless($this->user($request)->hasTeamPermission($team, TeamPermission::ExportExpenses), 403);
+        abort_unless($team !== null && $user->hasTeamPermission($team, TeamPermission::ExportExpenses), 403);
 
-        $from = now()->startOfMonth();
-        $to = now()->endOfMonth();
-
-        $expenses = $tenant->for(Expense::class)
+        $expenses = Expense::query()
             ->with('user')
             ->where('status', ExpenseStatus::Approved)
-            ->whereBetween('spent_on', [$from, $to])
+            ->whereBetween('spent_on', [$request->from(), $request->to()])
+            ->when($request->category(), fn ($query, $category) => $query->where('category', $category->value()))
             ->orderBy('spent_on')
             ->get();
 
@@ -40,7 +42,9 @@ class ExportExpensesController extends Controller
 
             fputcsv($csv, ['Date', 'Merchant', 'Description', 'Category', 'Submitted by', 'Amount'], escape: '');
 
+            $total=0;
             foreach ($expenses as $expense) {
+                $total+=$expense->amount;
                 fputcsv($csv, [
                     $expense->spent_on->toDateString(),
                     $expense->merchant,
@@ -51,7 +55,11 @@ class ExportExpensesController extends Controller
                 ], escape: '');
             }
 
+            if($expenses->isNotEmpty()){
+                fputcsv($csv, ['Total', '', '', '', '', Money::format($total)], escape: '');
+            }
+
             fclose($csv);
-        }, "expenses-{$team->slug}-{$from->format('Y-m')}.csv", ['Content-Type' => 'text/csv']);
+        }, $request->filename($team->slug), ['Content-Type' => 'text/csv']);
     }
 }
