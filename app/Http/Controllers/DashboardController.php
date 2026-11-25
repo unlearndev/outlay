@@ -2,7 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ExpenseCategory;
+use App\Enums\ExpenseStatus;
+use App\Models\Expense;
 use App\Models\TeamInvitation;
+use App\Support\Money;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -11,7 +15,8 @@ class DashboardController extends Controller
 {
     public function __invoke(Request $request): Response
     {
-        $email = strtolower($request->user()->email);
+        $user = $this->user($request);
+        $email = strtolower($user->email);
 
         $pendingInvitations = TeamInvitation::query()
             ->with(['inviter', 'team'])
@@ -31,8 +36,34 @@ class DashboardController extends Controller
                 ],
             ]);
 
+        $thisMonth = [now()->startOfMonth(), now()->endOfMonth()];
+
+        $approvedThisMonth = Expense::query()
+            ->where('team_id', $user->current_team_id)
+            ->where('status', ExpenseStatus::Approved)
+            ->whereBetween('spent_on', $thisMonth)
+            ->get(['category', 'amount']);
+
+        $awaitingApproval = Expense::query()
+            ->where('team_id', $user->current_team_id)
+            ->where('status', ExpenseStatus::Submitted)
+            ->count();
+
         return Inertia::render('Dashboard', [
             'pendingInvitations' => $pendingInvitations,
+            'summary' => [
+                'approvedThisMonth' => Money::format((int) $approvedThisMonth->sum('amount')),
+                'approvedCount' => $approvedThisMonth->count(),
+                'awaitingApproval' => $awaitingApproval,
+                'byCategory' => collect(ExpenseCategory::cases())
+                    ->map(fn (ExpenseCategory $category) => [
+                        'category' => $category->label(),
+                        'amount' => Money::format((int) $approvedThisMonth
+                            ->where('category', $category)
+                            ->sum('amount')),
+                    ])
+                    ->values(),
+            ],
         ]);
     }
 }
