@@ -1,0 +1,17 @@
+# Everything that does the checking. A change to any of these needs a review
+# from a code owner (see .github/rulesets/protect-main.json).
+
+/phpstan.neon                          @alexgarrettsmith
+/phpstan-baseline.neon                 @alexgarrettsmith
+/rector.php                            @alexgarrettsmith
+/phpunit.xml                           @alexgarrettsmith
+/composer.json                         @alexgarrettsmith
+/composer.lock                         @alexgarrettsmith
+/package.json                          @alexgarrettsmith
+/package-lock.json                     @alexgarrettsmith
+/.secretlintrc.json                    @alexgarrettsmith
+/.secretlintignore                     @alexgarrettsmith
+/harness/                              @alexgarrettsmith
+/.claude/                              @alexgarrettsmith
+/.github/                              @alexgarrettsmith
+/tests/Feature/TenantIsolationTest.php @alexgarrettsmith
