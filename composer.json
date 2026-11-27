@@ -67,6 +67,12 @@
             "@php artisan config:clear --ansi",
             "@php artisan test"
         ],
+        "refactor": [
+            "rector process"
+        ],
+        "check:refactor": [
+            "rector process --dry-run --no-progress-bar"
+        ],
         "check:format": [
             "pint --parallel --test"
         ],
@@ -83,7 +89,7 @@
         ],
         "check": [
             "Composer\\Config::disableProcessTimeout",
-            "status=0; for script in check:security check:format check:static check:frontend test; do echo \"> composer $script\"; \"$COMPOSER_BINARY\" \"$script\" || status=1; done; exit $status"
+            "status=0; for script in check:security check:format check:refactor check:static check:frontend test; do echo \"> composer $script\"; \"$COMPOSER_BINARY\" \"$script\" || status=1; done; exit $status"
         ],
         "fix": [
             "pint --parallel",

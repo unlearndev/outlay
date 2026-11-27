@@ -23,6 +23,7 @@ Laravel 13, Inertia and Vue 3 with TypeScript. SQLite.
 - `composer check:static` runs PHPStan (level 7) over `app/`, `bootstrap/app.php`, `config/`, `database/` and `routes/`.
 - `composer check:frontend` lints and format-checks TypeScript and Vue with `vp check`, then type-checks with `vue-tsc`.
 - `composer check:security` fails on a leaked secret (secretlint) or a dependency with a known vulnerability (`composer audit`, `npm audit`).
+- `composer check:refactor` fails if Rector would change anything. `composer refactor` applies its changes.
 - `composer fix` applies the automatic formatting fixes (Pint and `vp check --fix`).
 
 A change isn't done until `composer check` passes.
