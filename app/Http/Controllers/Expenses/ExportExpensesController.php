@@ -42,9 +42,9 @@ class ExportExpensesController extends Controller
 
             fputcsv($csv, ['Date', 'Merchant', 'Description', 'Category', 'Submitted by', 'Amount'], escape: '');
 
-            $total=0;
+            $total = 0;
             foreach ($expenses as $expense) {
-                $total+=$expense->amount;
+                $total += $expense->amount;
                 fputcsv($csv, [
                     $expense->spent_on->toDateString(),
                     $expense->merchant,
@@ -55,7 +55,7 @@ class ExportExpensesController extends Controller
                 ], escape: '');
             }
 
-            if($expenses->isNotEmpty()){
+            if ($expenses->isNotEmpty()) {
                 fputcsv($csv, ['Total', '', '', '', '', Money::format($total)], escape: '');
             }
 
