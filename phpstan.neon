@@ -3,6 +3,10 @@ includes:
 
 parameters:
     paths:
-        - app
+        - app/
+        - bootstrap/app.php
+        - config/
+        - database/
+        - routes/
 
-    level: 1
+    level: 7

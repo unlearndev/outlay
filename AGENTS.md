@@ -16,6 +16,10 @@ Laravel 13, Inertia and Vue 3 with TypeScript. SQLite.
 - Write clean, readable code.
 - Add tests for new features.
 
+## Checks
+
+- `composer check:static` runs PHPStan (level 7) over `app/`, `bootstrap/app.php`, `config/`, `database/` and `routes/`.
+
 ## Tenant data
 
 Every expense belongs to a team. Any model that implements `App\Tenancy\TenantOwned` is tenant data.

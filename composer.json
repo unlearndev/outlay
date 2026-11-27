@@ -65,6 +65,9 @@
             "@php artisan config:clear --ansi",
             "@php artisan test"
         ],
+        "check:static": [
+            "phpstan analyse --memory-limit=1G --no-progress"
+        ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"
