@@ -76,6 +76,10 @@
             "npm run check",
             "npm run types:check"
         ],
+        "check": [
+            "Composer\\Config::disableProcessTimeout",
+            "status=0; for script in check:format check:static check:frontend test; do echo \"> composer $script\"; \"$COMPOSER_BINARY\" \"$script\" || status=1; done; exit $status"
+        ],
         "fix": [
             "pint --parallel",
             "npm run check:fix"
