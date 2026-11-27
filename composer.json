@@ -41,7 +41,9 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Tests\\": "tests/"
+            "Tests\\": "tests/",
+            "Harness\\PHPStan\\Tests\\": "harness/phpstan/tests/",
+            "Harness\\PHPStan\\": "harness/phpstan/"
         }
     },
     "scripts": {

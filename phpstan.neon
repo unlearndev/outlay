@@ -10,3 +10,7 @@ parameters:
         - routes/
 
     level: 7
+
+# Project rules. See harness/phpstan/.
+rules:
+    - Harness\PHPStan\NoDirectTenantQueryRule
