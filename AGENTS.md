@@ -14,5 +14,19 @@ Laravel 13, Inertia and Vue 3 with TypeScript. SQLite.
 
 - Follow Laravel conventions.
 - Write clean, readable code.
-- Make sure all database queries are secure and properly scoped to the current team.
 - Add tests for new features.
+
+## Tenant data
+
+Every expense belongs to a team. Any model that implements `App\Tenancy\TenantOwned` is tenant data.
+
+- Query tenant data through `App\Tenancy\TenantQuery`: `$tenant->for(Expense::class)->...`. It limits every query to the current team.
+- Never query a tenant-owned model directly (`Expense::query()`, `Expense::where()`, `Expense::find()` and so on), and never filter by `team_id` by hand. One missing filter shows a team another team's data.
+- Before you finish a change that touches tenant data, run the tests.
+
+## Golden examples
+
+Copy these when you write something new.
+
+- A controller that reads tenant data: `app/Http/Controllers/Expenses/ExpenseController.php`
+- A feature test: `tests/Feature/Expenses/ListExpensesTest.php`
