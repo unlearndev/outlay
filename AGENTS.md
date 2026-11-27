@@ -27,6 +27,8 @@ Laravel 13, Inertia and Vue 3 with TypeScript. SQLite.
 
 A change isn't done until `composer check` passes.
 
+A failing check means the implementation needs fixing, not the check. Don't loosen, skip or silence a check (config, baselines, `@phpstan-ignore`) to make it pass.
+
 ## Tenant data
 
 Every expense belongs to a team. Any model that implements `App\Tenancy\TenantOwned` is tenant data.
