@@ -35,7 +35,6 @@ return [
         ],
         'export_webhook' => env(
             'EXPORT_SLACK_WEBHOOK',
-            'https://hooks.slack.com/services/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',
         ),
     ],
 
