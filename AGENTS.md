@@ -31,6 +31,8 @@ A change isn't done until `composer check` passes.
 
 A failing check means the implementation needs fixing, not the check. Don't loosen, skip or silence a check (config, baselines, `@phpstan-ignore`) to make it pass.
 
+These files do the checking and are protected, so don't edit them: `phpstan.neon`, `phpstan-baseline.neon`, `rector.php`, `phpunit.xml`, `composer.json`, `composer.lock`, `package.json`, `package-lock.json`, `.secretlintrc.json`, `.secretlintignore`, `harness/`, `tests/Feature/TenantIsolationTest.php`, `.claude/` and `.github/`. If a check fails, fix the implementation, not the check. That includes dependencies: if a change needs a new package, stop and say which one and why.
+
 ## Check it like a user
 
 - `composer dev` runs the app at the `APP_URL` in `.env`.
