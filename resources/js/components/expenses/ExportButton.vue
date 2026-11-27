@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { Download } from '@lucide/vue';
-import moment from 'moment';
 import { computed, ref } from 'vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -19,12 +18,17 @@ const categories = [
     { value: 'other', label: 'Other' },
 ];
 
-const from = ref<string>(null);
-const to = ref<string>(null);
+const from = ref('');
+const to = ref('');
 const category = ref('');
 
 const period = computed(() =>
-    from.value || to.value ? 'Chosen period' : moment().format('MMMM YYYY'),
+    from.value || to.value
+        ? 'Chosen period'
+        : new Date().toLocaleString('en-GB', {
+              month: 'long',
+              year: 'numeric',
+          }),
 );
 
 function exportUrl(): string {

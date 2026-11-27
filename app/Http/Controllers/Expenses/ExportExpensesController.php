@@ -30,7 +30,7 @@ class ExportExpensesController extends Controller
             ->with('user')
             ->where('status', ExpenseStatus::Approved)
             ->whereBetween('spent_on', [$request->from(), $request->to()])
-            ->when($request->category(), fn ($query, $category) => $query->where('category', $category->value()))
+            ->when($request->category(), fn ($query, $category) => $query->where('category', $category))
             ->orderBy('spent_on')
             ->get();
 

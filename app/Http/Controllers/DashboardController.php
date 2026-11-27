@@ -7,13 +7,14 @@ use App\Enums\ExpenseStatus;
 use App\Models\Expense;
 use App\Models\TeamInvitation;
 use App\Support\Money;
+use App\Tenancy\TenantQuery;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request): Response
+    public function __invoke(Request $request, TenantQuery $tenant): Response
     {
         $user = $this->user($request);
         $email = strtolower($user->email);
@@ -38,14 +39,12 @@ class DashboardController extends Controller
 
         $thisMonth = [now()->startOfMonth(), now()->endOfMonth()];
 
-        $approvedThisMonth = Expense::query()
-            ->where('team_id', $user->current_team_id)
+        $approvedThisMonth = $tenant->for(Expense::class)
             ->where('status', ExpenseStatus::Approved)
             ->whereBetween('spent_on', $thisMonth)
             ->get(['category', 'amount']);
 
-        $awaitingApproval = Expense::query()
-            ->where('team_id', $user->current_team_id)
+        $awaitingApproval = $tenant->for(Expense::class)
             ->where('status', ExpenseStatus::Submitted)
             ->count();
 
