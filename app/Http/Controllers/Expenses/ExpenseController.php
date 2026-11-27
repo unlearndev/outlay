@@ -43,7 +43,7 @@ class ExpenseController extends Controller
                 'merchant' => $expense->merchant,
                 'description' => $expense->description,
                 'category' => $expense->category->label(),
-                'amount' => Money::format($expense->amount),
+                'amount' => Money::display($expense->amount),
                 'spentOn' => $expense->spent_on->toDateString(),
                 'status' => $expense->status->value,
                 'submittedBy' => $expense->user->name,

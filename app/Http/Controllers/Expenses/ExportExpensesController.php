@@ -57,7 +57,7 @@ class ExportExpensesController extends Controller
             }
 
             if ($expenses->isNotEmpty()) {
-                fputcsv($csv, ['Total', '', '', '', '', Money::format($total)], escape: '');
+                fputcsv($csv, ['Total', '', '', '', '', Money::display($total)], escape: '');
             }
 
             fclose($csv);

@@ -51,13 +51,13 @@ class DashboardController extends Controller
         return Inertia::render('Dashboard', [
             'pendingInvitations' => $pendingInvitations,
             'summary' => [
-                'approvedThisMonth' => Money::format((int) $approvedThisMonth->sum('amount')),
+                'approvedThisMonth' => Money::display((int) $approvedThisMonth->sum('amount')),
                 'approvedCount' => $approvedThisMonth->count(),
                 'awaitingApproval' => $awaitingApproval,
                 'byCategory' => collect(ExpenseCategory::cases())
                     ->map(fn (ExpenseCategory $category) => [
                         'category' => $category->label(),
-                        'amount' => Money::format((int) $approvedThisMonth
+                        'amount' => Money::display((int) $approvedThisMonth
                             ->where('category', $category)
                             ->sum('amount')),
                     ])
