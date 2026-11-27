@@ -84,12 +84,15 @@
             "npm run check",
             "npm run types:check"
         ],
+        "check:suppressions": [
+            "harness/bin/check-suppressions"
+        ],
         "check:security": [
             "status=0; \"$COMPOSER_BINARY\" audit --locked || status=1; npm audit --audit-level=high || status=1; npm run --silent check:secrets || status=1; exit $status"
         ],
         "check": [
             "Composer\\Config::disableProcessTimeout",
-            "status=0; for script in check:security check:format check:refactor check:static check:frontend test; do echo \"> composer $script\"; \"$COMPOSER_BINARY\" \"$script\" || status=1; done; exit $status"
+            "status=0; for script in check:suppressions check:security check:format check:refactor check:static check:frontend test; do echo \"> composer $script\"; \"$COMPOSER_BINARY\" \"$script\" || status=1; done; exit $status"
         ],
         "fix": [
             "pint --parallel",
