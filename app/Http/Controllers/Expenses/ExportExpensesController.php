@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Expenses\ExportExpensesRequest;
 use App\Models\Expense;
 use App\Support\Money;
+use App\Tenancy\TenantQuery;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ExportExpensesController extends Controller
@@ -18,14 +19,14 @@ class ExportExpensesController extends Controller
      * Owners can pick the period and a category. With no period chosen,
      * the export covers this month, as before.
      */
-    public function __invoke(ExportExpensesRequest $request): StreamedResponse
+    public function __invoke(ExportExpensesRequest $request, TenantQuery $tenant): StreamedResponse
     {
         $user = $this->user($request);
         $team = $user->currentTeam;
 
         abort_unless($team !== null && $user->hasTeamPermission($team, TeamPermission::ExportExpenses), 403);
 
-        $expenses = Expense::query()
+        $expenses = $tenant->for(Expense::class)
             ->with('user')
             ->where('status', ExpenseStatus::Approved)
             ->whereBetween('spent_on', [$request->from(), $request->to()])
