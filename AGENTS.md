@@ -29,6 +29,14 @@ A change isn't done until `composer check` passes.
 
 A failing check means the implementation needs fixing, not the check. Don't loosen, skip or silence a check (config, baselines, `@phpstan-ignore`) to make it pass.
 
+## Check it like a user
+
+- `composer dev` runs the app at the `APP_URL` in `.env`.
+- `/check <what to check>` hands a change to the `checker` agent: a fresh agent with its own browser that checks the running app the way a user would and reports back. It never changes code.
+- Sign in with the seeded accounts, password `password`: `priya@northwind.test` (owner), `tom@northwind.test` (admin) and `sam@northwind.test` (member) at Northwind, and `jordan@acme.test` (owner) at Acme, another company.
+- The logs are in `storage/logs/laravel.log`, or run `php artisan pail` while it's running.
+- Never use production data or production credentials.
+
 ## Tenant data
 
 Every expense belongs to a team. Any model that implements `App\Tenancy\TenantOwned` is tenant data.
