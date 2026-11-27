@@ -95,7 +95,7 @@ it('filters the export by category', function () {
         ->streamedContent();
 
     expect($csv)->toContain('A train')->not->toContain('A lunch');
-})->skip('Flaky on CI, fix in a follow-up');
+});
 
 it('rejects a period that ends before it starts', function () {
     $this->actingAs($this->owner)
