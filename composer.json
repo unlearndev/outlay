@@ -71,8 +71,14 @@
         "check:static": [
             "phpstan analyse --memory-limit=1G --no-progress"
         ],
+        "check:frontend": [
+            "@php artisan wayfinder:generate --with-form",
+            "npm run check",
+            "npm run types:check"
+        ],
         "fix": [
-            "pint --parallel"
+            "pint --parallel",
+            "npm run check:fix"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",

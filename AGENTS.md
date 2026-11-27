@@ -20,7 +20,8 @@ Laravel 13, Inertia and Vue 3 with TypeScript. SQLite.
 
 - `composer check:format` checks PHP formatting with Pint.
 - `composer check:static` runs PHPStan (level 7) over `app/`, `bootstrap/app.php`, `config/`, `database/` and `routes/`.
-- `composer fix` applies the automatic formatting fixes (Pint).
+- `composer check:frontend` lints and format-checks TypeScript and Vue with `vp check`, then type-checks with `vue-tsc`.
+- `composer fix` applies the automatic formatting fixes (Pint and `vp check --fix`).
 
 ## Tenant data
 
