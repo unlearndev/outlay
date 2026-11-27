@@ -65,8 +65,14 @@
             "@php artisan config:clear --ansi",
             "@php artisan test"
         ],
+        "check:format": [
+            "pint --parallel --test"
+        ],
         "check:static": [
             "phpstan analyse --memory-limit=1G --no-progress"
+        ],
+        "fix": [
+            "pint --parallel"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
