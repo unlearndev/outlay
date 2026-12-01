@@ -44,3 +44,61 @@ it('only lets owners export', function () {
         ->get(teamUrl('expenses.export', $this->team))
         ->assertForbidden();
 });
+
+it('exports a chosen period', function () {
+    Expense::factory()->onTeam($this->team, $this->member)->approved()->create([
+        'merchant' => 'Inside the period',
+        'spent_on' => '2026-10-20',
+    ]);
+    Expense::factory()->onTeam($this->team, $this->member)->approved()->create([
+        'merchant' => 'Before the period',
+        'spent_on' => '2026-09-30',
+    ]);
+
+    $response = $this->actingAs($this->owner)
+        ->get(teamUrl('expenses.export', $this->team, ['from' => '2026-10-01', 'to' => '2026-10-31']));
+
+    $response->assertOk()->assertDownload('expenses-northwind-2026-10-01-to-2026-10-31.csv');
+
+    expect($response->streamedContent())
+        ->toContain('Inside the period')
+        ->not->toContain('Before the period');
+});
+
+it('includes the last day of the period', function () {
+    Expense::factory()->onTeam($this->team, $this->member)->approved()->create([
+        'merchant' => 'Last day',
+        'spent_on' => '2026-10-31',
+    ]);
+
+    $csv = $this->actingAs($this->owner)
+        ->get(teamUrl('expenses.export', $this->team, ['from' => '2026-10-01', 'to' => '2026-10-31']))
+        ->streamedContent();
+
+    expect($csv)->toContain('Last day');
+});
+
+it('filters the export by category', function () {
+    Expense::factory()->onTeam($this->team, $this->member)->approved()->create([
+        'merchant' => 'A train',
+        'category' => 'travel',
+        'spent_on' => '2026-11-03',
+    ]);
+    Expense::factory()->onTeam($this->team, $this->member)->approved()->create([
+        'merchant' => 'A lunch',
+        'category' => 'meals',
+        'spent_on' => '2026-11-04',
+    ]);
+
+    $csv = $this->actingAs($this->owner)
+        ->get(teamUrl('expenses.export', $this->team, ['category' => 'travel']))
+        ->streamedContent();
+
+    expect($csv)->toContain('A train')->not->toContain('A lunch');
+});
+
+it('rejects a period that ends before it starts', function () {
+    $this->actingAs($this->owner)
+        ->get(teamUrl('expenses.export', $this->team, ['from' => '2026-11-10', 'to' => '2026-11-01']))
+        ->assertSessionHasErrors('to');
+});

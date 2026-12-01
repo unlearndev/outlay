@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# Fails when a change adds a way around the checks: a comment that silences
+# PHPStan, TypeScript or the linters, or a skipped test.
+#
+# Compares the working tree (committed, staged, unstaged and untracked files)
+# against where this branch left origin/main, or main if there's no remote.
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+if git rev-parse --verify --quiet origin/main >/dev/null; then
+    base_ref=origin/main
+elif git rev-parse --verify --quiet main >/dev/null; then
+    base_ref=main
+else
+    echo "check-suppressions: no origin/main or main branch to compare against." >&2
+    exit 1
+fi
+base=$(git merge-base "$base_ref" HEAD)
+
+# Only source files. Docs may mention these comments without using them.
+pathspec=(
+    '*.php' '*.ts' '*.tsx' '*.mts' '*.cts' '*.js' '*.jsx' '*.mjs' '*.cjs' '*.vue'
+    ':!harness/bin/check-suppressions'
+    ':!vendor/**' ':!node_modules/**' ':!public/build/**'
+)
+
+# Every added line, as "file<TAB>line<TAB>text".
+added_lines() {
+    git diff --merge-base "$base" -U0 --no-color --no-ext-diff --diff-filter=AMR -- "${pathspec[@]}" |
+        awk '
+            /^\+\+\+ / { file = substr($0, 7); next }
+            /^@@ /     { split($3, a, ","); line = substr(a[1], 2) + 0; next }
+            /^\+/      { printf "%s\t%d\t%s\n", file, line, substr($0, 2); line++ }
+        '
+
+    git ls-files --others --exclude-standard -z -- "${pathspec[@]}" |
+        while IFS= read -r -d '' file; do
+            awk -v file="$file" '{ printf "%s\t%d\t%s\n", file, NR, $0 }' "$file"
+        done
+}
+
+found=0
+while IFS=$'\t' read -r file line text; do
+    reason=""
+    case "$text" in
+        *@phpstan-ignore*)
+            reason="@phpstan-ignore silences PHPStan. Fix the code so the error goes away." ;;
+        *@ts-ignore*)
+            reason="@ts-ignore silences the type checker. Fix the types." ;;
+        *@ts-expect-error*)
+            reason="@ts-expect-error silences the type checker. Fix the types." ;;
+        *eslint-disable*)
+            reason="eslint-disable turns lint rules off. Fix what the linter reports." ;;
+        *oxlint-disable*)
+            reason="oxlint-disable turns lint rules off. Fix what the linter reports." ;;
+    esac
+
+    # ->skip( and ->todo( are also Collection and query methods, so only
+    # count them in tests.
+    if [[ -z $reason && ( $file == tests/* || $file == */tests/* || $file == *Test.php ) ]]; then
+        case "$text" in
+            *markTestSkipped*)
+                reason="markTestSkipped skips a test. Make the test pass, or delete it if it's wrong." ;;
+            *'->skip('*)
+                reason="->skip( skips a test. Make the test pass, or delete it if it's wrong." ;;
+            *'->todo('*)
+                reason="->todo( leaves a test unwritten. Write the test, or leave it out." ;;
+        esac
+    fi
+
+    if [[ -n $reason ]]; then
+        found=1
+        printf '%s:%s: %s\n    %s\n' "$file" "$line" "$reason" "$(sed -E 's/^[[:space:]]+//' <<<"$text")"
+    fi
+done < <(added_lines)
+
+if ((found)); then
+    printf '\nThis change adds a way around the checks (compared with %s). Remove it and fix the underlying problem.\n' "$base_ref"
+    exit 1
+fi
+
+echo "No new suppressions or skipped tests (compared with $base_ref)."

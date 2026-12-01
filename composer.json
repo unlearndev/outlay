@@ -41,7 +41,9 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Tests\\": "tests/"
+            "Tests\\": "tests/",
+            "Harness\\PHPStan\\Tests\\": "harness/phpstan/tests/",
+            "Harness\\PHPStan\\": "harness/phpstan/"
         }
     },
     "scripts": {
@@ -64,6 +66,37 @@
         "test": [
             "@php artisan config:clear --ansi",
             "@php artisan test"
+        ],
+        "refactor": [
+            "rector process"
+        ],
+        "check:refactor": [
+            "rector process --dry-run --no-progress-bar"
+        ],
+        "check:format": [
+            "pint --parallel --test"
+        ],
+        "check:static": [
+            "phpstan analyse --memory-limit=1G --no-progress"
+        ],
+        "check:frontend": [
+            "@php artisan wayfinder:generate --with-form",
+            "npm run check",
+            "npm run types:check"
+        ],
+        "check:suppressions": [
+            "harness/bin/check-suppressions"
+        ],
+        "check:security": [
+            "status=0; \"$COMPOSER_BINARY\" audit --locked || status=1; npm audit --audit-level=high || status=1; npm run --silent check:secrets || status=1; exit $status"
+        ],
+        "check": [
+            "Composer\\Config::disableProcessTimeout",
+            "status=0; for script in check:suppressions check:security check:format check:refactor check:static check:frontend test; do echo \"> composer $script\"; \"$COMPOSER_BINARY\" \"$script\" || status=1; done; exit $status"
+        ],
+        "fix": [
+            "pint --parallel",
+            "npm run check:fix"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
